@@ -1,0 +1,278 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "mizzle",
+  "scopeName": "source.mizzle",
+  "patterns": [
+    {
+      "include": "#comment"
+    },
+    {
+      "include": "#enum"
+    },
+    {
+      "include": "#view-query"
+    },
+    {
+      "include": "#definition"
+    },
+    {
+      "include": "#attribute"
+    },
+    {
+      "include": "#reference"
+    },
+    {
+      "include": "#column"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#number"
+    },
+    {
+      "include": "#punctuation"
+    }
+  ],
+  "repository": {
+    "comment": {
+      "name": "comment.line.double-slash.mizzle",
+      "match": "//.*$"
+    },
+    "definition": {
+      "match": "^\\s*(table|view|role)\\s+((?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*(?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*))*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.mizzle"
+        },
+        "2": {
+          "name": "entity.name.type.mizzle"
+        }
+      }
+    },
+    "enum": {
+      "begin": "^\\s*(enum)\\s+((?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*(?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*))*)\\s*(\\{)",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.mizzle"
+        },
+        "2": {
+          "name": "entity.name.type.enum.mizzle"
+        },
+        "3": {
+          "name": "punctuation.definition.block.mizzle"
+        }
+      },
+      "end": "\\}",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.definition.block.mizzle"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#comment"
+        },
+        {
+          "include": "#strings"
+        },
+        {
+          "match": "(?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*)",
+          "name": "variable.other.enummember.mizzle"
+        },
+        {
+          "match": ",",
+          "name": "punctuation.separator.mizzle"
+        }
+      ]
+    },
+    "view-query": {
+      "begin": "(?<=\\})\\s*(as)\\s*(\\()",
+      "beginCaptures": {
+        "1": {
+          "name": "keyword.other.mizzle"
+        },
+        "2": {
+          "name": "punctuation.section.parens.begin.mizzle"
+        }
+      },
+      "end": "\\)",
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.parens.end.mizzle"
+        }
+      },
+      "contentName": "meta.embedded.block.sql",
+      "patterns": [
+        {
+          "include": "#sql-parens"
+        },
+        {
+          "include": "source.sql"
+        }
+      ]
+    },
+    "sql-parens": {
+      "begin": "\\(",
+      "end": "\\)",
+      "patterns": [
+        {
+          "include": "#sql-parens"
+        },
+        {
+          "include": "source.sql"
+        }
+      ]
+    },
+    "attribute": {
+      "patterns": [
+        {
+          "begin": "(@@?)([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.attribute.mizzle"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.mizzle"
+            },
+            "3": {
+              "name": "punctuation.section.parens.begin.mizzle"
+            }
+          },
+          "end": "\\)",
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.section.parens.end.mizzle"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#arguments"
+            }
+          ]
+        },
+        {
+          "match": "(@@?)([A-Za-z_][A-Za-z0-9_]*)",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.attribute.mizzle"
+            },
+            "2": {
+              "name": "entity.other.attribute-name.mizzle"
+            }
+          }
+        }
+      ]
+    },
+    "arguments": {
+      "patterns": [
+        {
+          "include": "#strings"
+        },
+        {
+          "include": "#number"
+        },
+        {
+          "begin": "([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "beginCaptures": {
+            "1": {
+              "name": "entity.name.function.mizzle"
+            }
+          },
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#arguments"
+            }
+          ]
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "patterns": [
+            {
+              "include": "#arguments"
+            }
+          ]
+        }
+      ]
+    },
+    "reference": {
+      "match": "(->)\\s*((?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*(?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*))*)",
+      "captures": {
+        "1": {
+          "name": "keyword.operator.arrow.mizzle"
+        },
+        "2": {
+          "name": "entity.name.type.mizzle"
+        }
+      }
+    },
+    "column": {
+      "match": "^\\s*((?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*))\\s+((?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*)(?:\\s*\\.\\s*(?:`(?:[^`]|``)*`|[A-Za-z_][A-Za-z0-9_]*))*)(\\(\\s*\\d+(?:\\s*,\\s*\\d+)*\\s*\\))?((?:\\[\\])*)(\\?)?",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.mizzle"
+        },
+        "2": {
+          "name": "support.type.mizzle"
+        },
+        "3": {
+          "patterns": [
+            {
+              "include": "#number"
+            }
+          ]
+        },
+        "4": {
+          "name": "punctuation.definition.array.mizzle"
+        },
+        "5": {
+          "name": "keyword.operator.optional.mizzle"
+        }
+      }
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.mizzle",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.mizzle",
+              "match": "\\\\."
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.mizzle",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.mizzle",
+              "match": "''"
+            }
+          ]
+        }
+      ]
+    },
+    "number": {
+      "name": "constant.numeric.mizzle",
+      "match": "\\b\\d+(?:\\.\\d+)?\\b"
+    },
+    "punctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.definition.block.mizzle",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.separator.mizzle",
+          "match": "[,.]"
+        }
+      ]
+    }
+  }
+}

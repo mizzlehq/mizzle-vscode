@@ -1,0 +1,7 @@
+table t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a smallint @generated(2) @unique
+}
+
+table delta {
+  c_a smallint @generated(2) @unique
+}

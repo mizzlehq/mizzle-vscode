@@ -1,0 +1,18 @@
+table fz_s.delta {
+  c_a interval  @id
+  c_b time      @default('01:02:03.4')
+  c_c bigserial
+  c_d real      @default(1.5)
+
+  c_e        bigint?  @default(9000000000)
+  fk0_0_889e interval -> fz_s.delta.c_a @on_delete(restrict)
+  fk1_0_f726 interval -> fz_s.delta.c_a @on_delete(restrict) @on_update(cascade)
+  @@check(num_nulls("c_a") <= 1) @name("delta_ck_c_a")
+  @@index(c_c) @unique @name("delta_ix0")
+  @@index(c_d, c_e, c_b) @unique @name("delta_ix1") @where("c_a" IS NOT NULL)
+  @@index(c_b, c_d) @name("delta_ix2") @where("c_d" IS NOT NULL)
+}
+
+table t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a double @unique
+}

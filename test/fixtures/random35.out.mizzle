@@ -1,0 +1,23 @@
+table gamma {
+  c_a numeric? @unique
+
+  c_b integer     @identity(increment: 3, start: 10, max_value: 30000, cache: 5)
+  c_c inet        @default('10.0.0.1')
+  c_d smallserial @unique
+  @@index(c_c, c_a) @unique @name("gamma_ix0") @where("c_a" IS NOT NULL)
+}
+
+table t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a smallint? @generated(2) @unique
+}
+
+table `Odd Name` {
+  c_a        integer @unique
+  fk0_0_81ae numeric -> gamma.c_a @on_update(restrict)
+}
+
+table fz_s.delta {
+  c_a        smallint @generated(2) @unique
+  fk0_0_5e2f numeric  -> gamma.c_a
+  @@index(c_a) @unique @name("delta_ix0")
+}

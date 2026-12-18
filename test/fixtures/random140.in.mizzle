@@ -1,0 +1,10 @@
+   table gamma { 
+  c_a  smallint	 @generated(2)	 @unique
+} 
+ 
+ table t_longlonglonglonglonglonglonglonglonglonglong {  
+	
+  c_a smallint @generated(2)	 @unique
+  
+}
+ 

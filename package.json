@@ -1,0 +1,99 @@
+{
+  "name": "mizzle",
+  "displayName": "mizzle",
+  "description": "Colors, errors and formatting for .mizzle schema files (mizzle ORM)",
+  "version": "0.1.0",
+  "publisher": "mizzlehq",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mizzlehq/mizzle-vscode"
+  },
+  "engines": {
+    "vscode": "^1.91.0",
+    "node": ">=24"
+  },
+  "categories": [
+    "Programming Languages",
+    "Formatters"
+  ],
+  "keywords": [
+    "mizzle",
+    "postgres",
+    "schema",
+    "orm"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "mizzle",
+        "aliases": [
+          "mizzle",
+          "Mizzle"
+        ],
+        "extensions": [
+          ".mizzle"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "mizzle",
+        "scopeName": "source.mizzle",
+        "path": "./syntaxes/mizzle.tmLanguage.json",
+        "embeddedLanguages": {
+          "meta.embedded.block.sql": "sql"
+        }
+      }
+    ],
+    "configuration": {
+      "title": "mizzle",
+      "properties": {
+        "mizzle.server.command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "mizzle",
+            "lsp"
+          ],
+          "markdownDescription": "Command that starts the mizzle language server. For a project managed with uv: `[\"uv\", \"run\", \"mizzle\", \"lsp\"]`."
+        },
+        "mizzle.server.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Use `mizzle lsp` for errors and formatting. When it is off, or `mizzle` is not installed, the extension formats by itself and shows no errors."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "mizzle.restartServer",
+        "title": "mizzle: Restart language server"
+      }
+    ]
+  },
+  "scripts": {
+    "build": "esbuild src/extension.ts --bundle --outfile=dist/extension.js --external:vscode --format=cjs --platform=node --target=node20 --minify",
+    "check": "tsc --noEmit && biome ci .",
+    "test": "node --test --disable-warning=MODULE_TYPELESS_PACKAGE_JSON test/*.test.mts",
+    "package": "pnpm run build && vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^12.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.11",
+    "@types/node": "^26.6.12",
+    "@types/vscode": "1.91.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
+  },
+  "packageManager": "pnpm@12.18.0"
+}

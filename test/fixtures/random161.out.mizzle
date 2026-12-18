@@ -1,0 +1,65 @@
+table fz_s.t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a interval  @id
+  c_b double    @unique @default(0.0)
+  c_c interval?
+  c_d integer[] @unique
+  c_e smallint  @identity(by_default, increment: 3, start: 10, min_value: 2, cycle)
+
+  c_f        varchar(20)?
+  fk0_0_7a79 uuid         -> alpha.c_d @on_delete(set_default) @on_update(set_null)
+  @@unique(c_e, c_f)
+  @@check(length("c_f") < 100) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_f")
+  @@check("c_e" >= 0) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_e")
+  @@index(c_d, c_a) @name("t_longlonglonglonglonglonglonglonglonglo_ix0") @where("c_c" IS NOT NULL)
+  @@index(c_f, c_b) @name("t_longlonglonglonglonglonglonglonglonglo_ix1") @where("c_b" IS NOT NULL)
+  @@index(c_f, c_a, c_d) @name("t_longlonglonglonglonglonglonglonglonglo_ix2")
+}
+
+table alpha {
+  c_a integer[]      @default(ARRAY[1, 2])
+  c_b numeric(10,2)?
+  c_c inet           @default('10.0.0.1')
+  c_d uuid           @unique
+  c_e time
+  c_f integer?
+
+  fk0_0_11f5 interval? -> fz_s.t_longlonglonglonglonglonglonglonglonglonglong.c_a @on_delete(cascade)
+  fk1_0_8b2d interval? -> fz_s.t_longlonglonglonglonglonglonglonglonglonglong.c_a @on_delete(set_default)
+  @@id(c_d, c_e, c_c)
+  @@unique(c_b, c_e, c_a)
+  @@unique(c_c, c_a, c_f)
+  @@check("c_b" >= 0) @name("alpha_ck_c_b")
+  @@check(num_nulls("c_c") <= 1) @name("alpha_ck_c_c")
+  @@index(c_d, c_a, c_b) @unique @name("alpha_ix0")
+  @@index(c_e, c_f, c_a) @name("alpha_ix1")
+  @@index(c_a, c_d, c_e) @name("alpha_ix2") @where("c_e" IS NOT NULL)
+}
+
+table fz_s.gamma {
+  c_a        uuid?
+  c_b        timestamp? @default(now())
+  c_c        text[]?    @default('{"x y","q\"\\","","null",it''s}')
+  c_d        date       @id @default(CURRENT_DATE)
+  c_e        bigserial
+  c_f        text       @generated(repeat('g', 2))
+  fk0_0_cf09 inet?
+
+  fk0_1_04ce integer[]
+  fk0_2_8526 integer?
+  fk1_0_824f uuid?
+
+  fk1_1_a9f2 time?
+  fk1_2_ba9a inet?
+
+  @@foreign_key(fk0_0_cf09, fk0_1_04ce, fk0_2_8526) -> alpha(c_c, c_a, c_f) @name("gamma_fk0_0_cf09_fk0_1_04ce_fk0_2_8526_fkey")
+  @@foreign_key(fk1_0_824f, fk1_1_a9f2, fk1_2_ba9a) -> alpha(c_d, c_e, c_c) @name("gamma_fk1_0_824f_fk1_1_a9f2_fk1_2_ba9a_fkey") @on_delete(cascade)
+  @@index(c_c) @name("gamma_ix0") @where("c_f" IS NOT NULL)
+  @@index(c_b, c_a) @unique @name("gamma_ix1") @where("c_c" IS NOT NULL)
+  @@index(c_d, c_f) @name("gamma_ix2")
+}
+
+table fz_s.`Odd Name` {
+  c_a smallserial
+
+  c_b numeric(10,2) @unique
+}

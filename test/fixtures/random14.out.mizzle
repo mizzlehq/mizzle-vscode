@@ -1,0 +1,35 @@
+table t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a interval  @default('1 day')
+  c_b bigserial
+  c_c double
+  c_d double
+  c_e bigserial
+
+  c_f varchar
+
+  fk0_0_03a0 varchar
+
+  fk0_1_f459 double
+  fk0_2_31c7 interval?
+  fk1_0_27a9 varchar?
+  fk1_1_7153 double?
+  fk1_2_1dc0 interval?
+  @@id(c_f, c_d, c_a)
+  @@foreign_key(fk0_0_03a0, fk0_1_f459, fk0_2_31c7) -> t_longlonglonglonglonglonglonglonglonglonglong(c_f, c_d, c_a) @name("t_longlonglonglonglonglonglonglonglonglonglong_fk_1419a624_fkey") @on_delete(set_null) @on_update(set_null)
+  @@foreign_key(fk1_0_27a9, fk1_1_7153, fk1_2_1dc0) -> t_longlonglonglonglonglonglonglonglonglonglong(c_f, c_d, c_a) @name("t_longlonglonglonglonglonglonglonglonglonglong_fk_4e790fab_fkey") @on_update(set_null)
+  @@rls(force)
+}
+
+view `Odd View` @materialized {
+  fk1_0_27a9 text
+  @@index(fk1_0_27a9) @name("Odd View_ix")
+} as ( 
+  SELECT  "t_longlonglonglonglonglonglonglonglonglonglong"."fk1_0_27a9" AS	 "fk1_0_27a9"  FROM  "t_longlonglonglonglonglonglonglonglonglonglong"	 WHERE	 "t_longlonglonglonglonglonglonglonglonglonglong"."fk0_2_31c7" IS	 NOT NULL  
+ )
+
+view v_one @materialized {
+  fk1_0_27a9 text
+  @@index(fk1_0_27a9) @name("v_one_ix")
+} as ( 
+   	 SELECT	 "t_longlonglonglonglonglonglonglonglonglonglong"."fk1_0_27a9"	 AS  "fk1_0_27a9" FROM  "t_longlonglonglonglonglonglonglonglonglonglong"  WHERE  "t_longlonglonglonglonglonglonglonglonglonglong"."fk0_2_31c7"  IS  NOT	 NULL  
+) 

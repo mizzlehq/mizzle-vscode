@@ -1,0 +1,59 @@
+table alpha {
+  c_a        smallint    @unique
+  c_b        timetz      @id @default('03:04:05-03:30')
+  c_c        boolean?    @generated(true) @unique
+  c_d        text
+  c_e        text
+  fk0_0_2ff2 varchar(20) -> fz_s.gamma.c_f @on_delete(cascade) @on_update(restrict)
+  @@index(c_a, c_e) @unique @name("alpha_ix0") @ops(default, text_pattern_ops)
+  @@index(c_c) @unique @name("alpha_ix1")
+
+  @@index(lower("c_e")) @name("alpha_ix2") @where("c_b" IS NOT NULL)
+  @@rls(force, disabled)
+  @@policy(p0) @using("c_b" IS NOT NULL)
+}
+
+table fz_s.gamma {
+  c_a integer[]?
+  c_b bigint     @identity(increment: 3, start: 10, min_value: 2, cycle)
+  c_c bigint?    @generated((4 * 5))
+  c_d jsonb?     @default('[1, "x"]')
+  c_e serial
+
+  c_f        varchar(20)? @unique
+  fk0_0_2387 varchar(20)  -> fz_s.gamma.c_f @on_delete(set_null)
+  fk1_0_bec7 varchar(20)? -> fz_s.gamma.c_f @on_delete(restrict) @on_update(cascade)
+  @@index(c_a, c_b, c_f) @name("gamma_ix1") @where("c_b" IS NOT NULL)
+  @@index(c_a) @unique @name("gamma_ix2") @where("c_d" IS NOT NULL)
+  @@rls(force, disabled)
+  @@policy(p0) @for(insert)
+  @@policy(p1) @for(insert) @to(mizzle_fz_role) @with_check("c_a" IS NOT NULL) @restrictive
+}
+
+table fz_s.delta {
+  c_a        integer?  @generated(length('abc'))
+  c_b        time
+  fk0_0_39f3 smallint? -> fz_s.`Odd Name`.c_c @on_delete(set_null) @on_update(set_default)
+  fk1_0_6c62 smallint? -> alpha.c_a @on_delete(set_default) @on_update(restrict)
+  @@check(num_nulls("c_b") <= 1) @name("delta_ck_c_b")
+
+  @@index(c_a, c_b) @unique @name("delta_ix1") @where("c_b" IS NOT NULL)
+  @@policy(p0) @for(insert)
+}
+
+table fz_s.`Odd Name` {
+  c_a numeric(10,2) @default(-3)
+  c_b interval
+  c_c smallserial   @unique
+  @@id(c_a, c_c, c_b)
+  @@unique(c_b, c_a)
+  @@policy(p0) @for(insert) @restrictive
+}
+
+view v_two {
+  fk1_0_6c62 text
+  c_b        text
+  fk0_0_39f3 text
+} as (  
+   SELECT	 "delta"."fk1_0_6c62"	 AS "fk1_0_6c62", "delta"."c_b" AS  "c_b",	 "delta"."fk0_0_39f3"  AS	 "fk0_0_39f3" FROM "fz_s"."delta" WHERE  "delta"."c_a"  IS  NOT NULL 
+) 

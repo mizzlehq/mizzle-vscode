@@ -1,0 +1,21 @@
+table  gamma	 { 
+		 c_a text @unique  @default('x')
+	 c_b	 inet @unique
+	  c_c	 text?  @default('x')  
+	 fk0_0_134f time  -> fz_s.`Odd Name`.c_a @on_delete(set_null)
+	  @@check(num_nulls("c_b") <= 1) @name("gamma_ck_c_b") 
+	 @@check(length("c_a") < 100) @name("gamma_ck_c_a")
+		 @@index(lower("c_c")) @name("gamma_ix0")
+	  @@index(c_a, c_c) @unique @name("gamma_ix1")	 @ops(text_pattern_ops, default)  
+  @@index(lower("c_a")) @unique	 @name("gamma_ix2") @where("c_c" IS NOT NULL)
+ }
+    
+	table fz_s.`Odd Name`	 { 
+ c_a  time @unique  
+  
+   	 @@check(num_nulls("c_a") <= 1) @name("Odd Name_ck_c_a")  
+ @@index(c_a) @unique @name("Odd Name_ix0")
+	
+    @@index(c_a) @unique  @name("Odd Name_ix1")  @where("c_a" IS NOT NULL)  
+	}
+  

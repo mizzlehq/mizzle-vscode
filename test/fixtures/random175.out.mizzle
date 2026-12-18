@@ -1,0 +1,42 @@
+table fz_s.t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a interval     @id
+  c_b double       @unique @default(0.0)
+  c_c interval?
+  c_d integer[]    @unique
+  c_e smallint     @identity(by_default, increment: 3, start: 10, min_value: 2, cycle)
+  c_f varchar(20)?
+  @@unique(c_e, c_f)
+  @@check(length("c_f") < 100) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_f")
+  @@check("c_e" >= 0) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_e")
+  @@index(c_d, c_a) @name("t_longlonglonglonglonglonglonglonglonglo_ix0") @where("c_c" IS NOT NULL)
+  @@index(c_a) @unique @name("t_longlonglonglonglonglonglonglonglonglo_ix1")
+  @@index(c_a) @name("t_longlonglonglonglonglonglonglonglonglo_ix2")
+}
+
+table alpha {
+  c_a smallint @id @generated(2)
+  @@check("c_a" >= 0) @name("alpha_ck_c_a")
+  @@index(c_a) @name("alpha_ix0") @where("c_a" IS NOT NULL)
+  @@index(c_a) @name("alpha_ix1")
+}
+
+table fz_s.gamma {
+  c_a        interval     @id
+  c_b        double       @unique @default(0.0)
+  c_c        interval?
+  c_d        integer[]    @unique
+  c_e        smallint     @identity(by_default, increment: 3, start: 10, min_value: 2, cycle)
+  c_f        varchar(20)?
+  fk0_0_81bb interval     -> fz_s.t_longlonglonglonglonglonglonglonglonglonglong.c_a
+  @@unique(c_e, c_f)
+  @@check(length("c_f") < 100) @name("gamma_ck_c_f")
+  @@check("c_e" >= 0) @name("gamma_ck_c_e")
+  @@index(c_d, c_a) @name("gamma_ix0") @where("c_c" IS NOT NULL)
+  @@index(c_a) @unique @name("gamma_ix1")
+  @@index(c_a) @name("gamma_ix2")
+}
+
+table fz_s.`Odd Name` {
+  c_a integer? @generated(length('abc')) @unique
+  @@check("c_a" >= 0) @name("Odd Name_ck_c_a")
+}

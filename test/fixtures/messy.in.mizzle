@@ -1,0 +1,23 @@
+
+
+
+// accounts
+enum   role{admin,member}
+table users   @comment("people") {
+      id serial @id
+   email     varchar(255)   @unique    // sign-in name
+  comment text?
+
+
+
+        role role @default(member)
+  @@index( email )   @name("by_email")
+}
+view active_users {
+id integer
+} as (
+  select id
+    from users   -- two spaces stay
+
+  where role = 'admin'
+)

@@ -1,0 +1,39 @@
+table gamma {
+  c_a integer?
+  c_b integer     @identity(increment: 3, start: 10)
+  c_c timestamptz @id
+
+  c_d        interval @unique
+  fk0_0_e6f0 interval -> gamma.c_d @on_delete(set_null) @on_update(cascade)
+  @@unique(c_b, c_c, c_d)
+  @@index(c_c, c_b, c_a) @name("gamma_ix0") @where("c_b" IS NOT NULL)
+  @@index(c_d, c_c, c_a) @unique @name("gamma_ix1") @where("c_d" IS NOT NULL)
+}
+
+table fz_s.beta {
+  c_a bytea
+  c_b timetz       @id
+  c_c varchar(20)? @default('abc')
+  c_d integer?
+  @@check("c_d" >= 0) @name("beta_ck_c_d")
+
+  @@rls
+  @@policy(p0) @for(insert) @to(mizzle_fz_role) @with_check("c_a" IS NOT NULL)
+}
+
+view fz_s.v_two @materialized {
+  c_b text
+  c_a text
+  c_d text
+} as (
+  SELECT "beta"."c_b" AS  "c_b",  "beta"."c_a" AS "c_a",  "beta"."c_d" AS  "c_d" FROM	 "fz_s"."beta"  WHERE "beta"."c_d" IS NOT  NULL 
+   )
+
+view fz_s.`Odd View` @materialized {
+  c_b text
+
+  c_a text
+  c_d text
+} as (  
+  SELECT	 "beta"."c_b" AS "c_b", "beta"."c_a" AS "c_a",	 "beta"."c_d" AS	 "c_d"	 FROM	 "fz_s"."beta" WHERE	 "beta"."c_d" IS NOT  NULL 
+) 

@@ -1,0 +1,27 @@
+enum  fz_mood  { "Mixed Case", glad,  happy,	 sad }  
+     
+	table	 alpha { 
+	  c_a	 bigserial  
+  c_b boolean?	 @default(false) 
+ c_c text  
+ 	 c_d fz_mood @id 
+		 c_e	 json?
+
+	 c_f	 smallint  @identity(increment: 3, start: 10, max_value: 30000, cache: 5)
+   	 @@unique(c_f, c_c, c_a)
+   	 @@check(num_nulls("c_b") <= 1) @name("alpha_ck_c_b") 
+ } 
+   
+	table	 t_longlonglonglonglonglonglonglonglonglonglong	 {
+  c_a inet
+   c_b	 smallserial  
+		 c_c bytea 
+ c_d numeric  @default(1.50)  
+   c_e bigserial	 @unique
+ c_f text[]  @default('{"x y","q\"\\","","null",it''s}')
+   fk0_0_0056	 fz_mood  ->  alpha.c_d @on_delete(set_default)  
+	 @@id(c_d, c_b)
+		 @@index(c_d, c_f) @name("t_longlonglonglonglonglonglonglonglonglo_ix0")  
+	
+	}  
+	

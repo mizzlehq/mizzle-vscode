@@ -1,0 +1,72 @@
+enum fz_mood { z, happy, sad, "Mixed Case" }
+
+table fz_s.gamma {
+  c_a        jsonb
+  c_b        numeric(10,2) @unique
+  c_c        integer       @identity(by_default, increment: 3, start: 10) @unique
+  fk0_0_3036 fz_mood?      -> alpha.c_b
+
+  @@id(c_a, c_b, c_c)
+  @@unique(c_b, c_a, c_c)
+  @@check(num_nulls("c_a") <= 1) @name("gamma_ck_c_a")
+
+  @@index(c_c, c_a, c_b) @name("gamma_ix0")
+  @@index(c_b, c_c) @unique @name("gamma_ix1") @where("c_c" IS NOT NULL)
+  @@index(c_b) @name("gamma_ix2")
+  @@rls(force)
+  @@policy(p0) @for(select) @to(mizzle_fz_role) @using("c_c" IS NOT NULL)
+  @@policy(p1) @for(insert) @to(mizzle_fz_role) @with_check("c_a" IS NOT NULL) @restrictive
+}
+
+table alpha {
+  c_a        smallint @identity(by_default, increment: 3, start: 10)
+  c_b        fz_mood  @id
+  fk0_0_ce69 fz_mood
+  fk0_1_4174 smallint
+  @@unique(c_b, c_a)
+  @@foreign_key(fk0_0_ce69, fk0_1_4174) -> alpha(c_b, c_a) @name("alpha_fk0_0_ce69_fk0_1_4174_fkey") @on_delete(restrict)
+  @@check(num_nulls("c_b") <= 1) @name("alpha_ck_c_b")
+
+  @@index(c_a) @unique @name("alpha_ix0") @where("c_a" IS NOT NULL)
+  @@policy(p0) @for(delete) @using("fk0_1_4174" IS NOT NULL)
+  @@policy(p1) @for(update) @to(mizzle_fz_role) @with_check("fk0_0_ce69" IS NOT NULL)
+}
+
+table `Odd Name` {
+  c_a bigserial @id
+
+  c_b fz_mood[]? @default('{sad,happy}')
+  c_c varchar?
+  c_d double     @default(2.5)
+  c_e smallint?  @unique
+  @@check(length("c_c") < 100) @name("Odd Name_ck_c_c")
+  @@index(c_a) @name("Odd Name_ix0")
+  @@index(c_b) @unique @name("Odd Name_ix1") @where("c_c" IS NOT NULL)
+  @@index(lower("c_c")) @name("Odd Name_ix2")
+  @@policy(p0) @for(insert) @restrictive
+}
+
+table delta {
+  c_a        jsonb?
+  c_b        uuid           @default(gen_random_uuid())
+  c_c        serial
+  c_d        fz_mood[]?
+  fk0_0_4ab8 fz_mood?
+  fk0_1_957b smallint?
+  fk1_0_eca5 numeric(10,2)?
+  fk1_1_717f jsonb
+  fk1_2_89ee integer?
+  @@foreign_key(fk0_0_4ab8, fk0_1_957b) -> alpha(c_b, c_a) @name("delta_fk0_0_4ab8_fk0_1_957b_fkey") @on_delete(cascade) @on_update(set_null)
+  @@foreign_key(fk1_0_eca5, fk1_1_717f, fk1_2_89ee) -> fz_s.gamma(c_b, c_a, c_c) @name("delta_fk1_0_eca5_fk1_1_717f_fk1_2_89ee_fkey") @on_delete(cascade)
+  @@check("c_c" >= 0) @name("delta_ck_c_c")
+  @@check(num_nulls("c_b") <= 1) @name("delta_ck_c_b")
+  @@rls
+}
+
+view fz_s.v_two @materialized {
+  c_a        text
+  fk0_1_4174 text
+  @@index(c_a) @name("v_two_ix")
+} as (  
+    SELECT "alpha"."c_a" AS "c_a", "alpha"."fk0_1_4174" AS "fk0_1_4174"	 FROM	 "alpha" WHERE "alpha"."fk0_0_ce69"  IS  NOT NULL 
+)  

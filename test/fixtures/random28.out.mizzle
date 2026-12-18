@@ -1,0 +1,27 @@
+table gamma {
+  c_a numeric?    @unique
+  c_b integer     @identity(increment: 3, start: 10, max_value: 30000, cache: 5)
+  c_c inet        @default('10.0.0.1')
+  c_d smallserial @unique
+}
+
+table t_longlonglonglonglonglonglonglonglonglonglong {
+  c_a integer[]   @id
+  c_b timestamptz @unique
+  @@check(num_nulls("c_b") <= 1) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_b")
+  @@check(num_nulls("c_a") <= 1) @name("t_longlonglonglonglonglonglonglonglonglo_ck_c_a")
+  @@index(c_a) @name("t_longlonglonglonglonglonglonglonglonglo_ix0") @where("c_b" IS NOT NULL)
+  @@index(c_a) @unique @name("t_longlonglonglonglonglonglonglonglonglo_ix1") @where("c_a" IS NOT NULL)
+}
+
+table `Odd Name` {
+  c_a timestamptz @default('2020-01-02 03:04:05+00')
+}
+
+table delta {
+  c_a        integer    @identity(increment: 3, start: 10, max_value: 30000, cache: 5)
+  c_b        integer
+  fk0_0_e925 numeric?   -> gamma.c_a @on_update(cascade)
+  fk1_0_4c91 integer[]? -> t_longlonglonglonglonglonglonglonglonglonglong.c_a @on_delete(cascade) @on_update(restrict)
+  @@index(c_b) @name("delta_ix0")
+}

@@ -1,0 +1,14 @@
+table fz_s.gamma {
+  c_a        time @unique
+  fk0_0_b597 time -> `Odd Name`.c_a @on_delete(set_null)
+  @@check(num_nulls("c_a") <= 1) @name("gamma_ck_c_a")
+  @@index(c_a) @unique @name("gamma_ix0")
+  @@index(c_a) @unique @name("gamma_ix1") @where("c_a" IS NOT NULL)
+}
+
+table `Odd Name` {
+  c_a time @unique
+  @@check(num_nulls("c_a") <= 1) @name("Odd Name_ck_c_a")
+  @@index(c_a) @unique @name("Odd Name_ix0")
+  @@index(c_a) @unique @name("Odd Name_ix1") @where("c_a" IS NOT NULL)
+}

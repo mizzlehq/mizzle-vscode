@@ -1,0 +1,3 @@
+table beta {
+  c_a smallint @generated(2) @unique
+}
