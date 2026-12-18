@@ -57,6 +57,12 @@ pnpm run package   # builds mizzle-<version>.vsix
 code --install-extension mizzle-0.1.0.vsix
 ```
 
+## Release
+
+Set the version in `package.json` and `CHANGELOG.md`, then push a tag `v<version>`. The
+Release workflow publishes to the VS Code Marketplace (secret `VSCE_PAT`) and, when the
+secret `OVSX_PAT` is set, to Open VSX.
+
 ## License
 
 [MIT](LICENSE)

@@ -5,6 +5,15 @@
   "version": "0.1.0",
   "publisher": "mizzlehq",
   "license": "MIT",
+  "icon": "images/icon.png",
+  "homepage": "https://mizzle.readthedocs.io/en/latest/guide/schema-language/",
+  "bugs": {
+    "url": "https://github.com/mizzlehq/mizzle-vscode/issues"
+  },
+  "galleryBanner": {
+    "color": "#1D4ED8",
+    "theme": "dark"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/mizzlehq/mizzle-vscode"
