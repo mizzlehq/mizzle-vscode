@@ -6,13 +6,12 @@ on:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  publish:
+  build:
+    # No tokens here: dependencies' install scripts and tests run in this job.
     runs-on: ubuntu-latest
-    env:
-      OVSX_PAT: ${{ secrets.OVSX_PAT }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -26,13 +25,39 @@ jobs:
       - run: pnpm run check
       - run: pnpm test
       - run: pnpm run package
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: "*.vsix"
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: CHANGELOG.md
+      - uses: actions/download-artifact@v4
+        with:
+          name: vsix
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Publish to the VS Code Marketplace
-        run: pnpm exec vsce publish --no-dependencies --packagePath *.vsix
+        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath *.vsix
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
+      - name: Is there an Open VSX token
+        id: ovsx
+        run: echo "set=${{ secrets.OVSX_PAT != '' }}" >> "$GITHUB_OUTPUT"
       - name: Publish to Open VSX (Cursor, VSCodium)
-        if: env.OVSX_PAT != ''
-        run: pnpm dlx ovsx publish *.vsix
+        if: steps.ovsx.outputs.set == 'true'
+        run: npx --yes ovsx@1.5.0 publish *.vsix
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
       - name: GitHub release with the .vsix
         run: gh release create "$GITHUB_REF_NAME" *.vsix --title "$GITHUB_REF_NAME" --notes-file CHANGELOG.md
         env:
