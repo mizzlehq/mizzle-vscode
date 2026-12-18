@@ -95,5 +95,15 @@
     "vscode-oniguruma": "^2.0.1",
     "vscode-textmate": "^9.4.1"
   },
-  "packageManager": "pnpm@12.18.0"
+  "packageManager": "pnpm@12.18.0",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "In a workspace you do not trust, mizzle lsp is not started: the extension only colors and formats.",
+      "restrictedConfigurations": [
+        "mizzle.server.command",
+        "mizzle.server.enabled"
+      ]
+    }
+  }
 }

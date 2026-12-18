@@ -16,6 +16,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await start(log)
       }
     }),
+    vscode.workspace.onDidGrantWorkspaceTrust(async () => {
+      await stop()
+      await start(log)
+    }),
     vscode.commands.registerCommand("mizzle.restartServer", async () => {
       await stop()
       await start(log)
@@ -30,7 +34,11 @@ export async function deactivate(): Promise<void> {
 async function start(log: vscode.LogOutputChannel): Promise<void> {
   const config = vscode.workspace.getConfiguration("mizzle.server")
   const [command, ...args] = config.get<string[]>("command") ?? ["mizzle", "lsp"]
-  if (config.get<boolean>("enabled") !== false && command !== undefined) {
+  // A workspace's own settings (or a program in its folder) could name any command: start
+  // nothing there until the workspace is trusted.
+  if (!vscode.workspace.isTrusted) {
+    log.info("Workspace not trusted: formatting without mizzle lsp, no errors shown.")
+  } else if (config.get<boolean>("enabled") !== false && command !== undefined) {
     const cwd = vscode.workspace.workspaceFolders?.[0]?.uri.fsPath
     const server: ServerOptions = { command, args, options: { cwd } }
     let started: LanguageClient | undefined

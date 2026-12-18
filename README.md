@@ -27,7 +27,8 @@ PATH, set this in `.vscode/settings.json`:
 ```
 
 Without mizzle, the extension still colors and formats `.mizzle` files, but shows no
-errors.
+errors. In a workspace you have not trusted (VS Code's Restricted Mode), it does not start
+`mizzle lsp` either: a workspace's own settings could name any command.
 
 To format on save:
 
