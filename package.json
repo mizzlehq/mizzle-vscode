@@ -3,7 +3,7 @@
   "displayName": "mizzle",
   "description": "Colors, errors and formatting for .mizzle schema files (mizzle ORM)",
   "version": "0.1.0",
-  "publisher": "shahriyardx",
+  "publisher": "mizzlehq",
   "license": "MIT",
   "icon": "images/icon.png",
   "homepage": "https://mizzle.readthedocs.io/en/latest/guide/schema-language/",
