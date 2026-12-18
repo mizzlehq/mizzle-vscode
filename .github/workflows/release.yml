@@ -36,6 +36,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # Marketplace Trusted Publishing: no stored token
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,9 +48,7 @@ jobs:
         with:
           node-version: 24
       - name: Publish to the VS Code Marketplace
-        run: npx --yes @vscode/vsce@4.1.1 publish --packagePath *.vsix
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: npx --yes @vscode/vsce@4.1.1 publish --oidc --packagePath *.vsix
       - name: Is there an Open VSX token
         id: ovsx
         run: echo "set=${{ secrets.OVSX_PAT != '' }}" >> "$GITHUB_OUTPUT"

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The Marketplace name is Mizzle.
+
 ## 0.1.0
 
 - Colors for `.mizzle` files; SQL colors in view queries.

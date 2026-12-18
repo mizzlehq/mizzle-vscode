@@ -60,8 +60,9 @@ code --install-extension mizzle-0.1.0.vsix
 ## Release
 
 Set the version in `package.json` and `CHANGELOG.md`, then push a tag `v<version>`. The
-Release workflow publishes to the VS Code Marketplace (secret `VSCE_PAT`) and, when the
-secret `OVSX_PAT` is set, to Open VSX.
+Release workflow publishes to the VS Code Marketplace with Trusted Publishing (no stored
+token; the policy on the `mizzlehq` publisher names `release.yml`) and, when the secret
+`OVSX_PAT` is set, to Open VSX.
 
 ## License
 

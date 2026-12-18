@@ -1,8 +1,8 @@
 {
   "name": "mizzle",
-  "displayName": "mizzle",
+  "displayName": "Mizzle",
   "description": "Colors, errors and formatting for .mizzle schema files (mizzle ORM)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "mizzlehq",
   "license": "MIT",
   "icon": "images/icon.png",
