@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.1.2
 
 - `.mizzle` files get the mizzle icon in the file explorer.
+- The README lists completion and go to definition (from mizzle 0.4.1).
 
 ## 0.1.1
 

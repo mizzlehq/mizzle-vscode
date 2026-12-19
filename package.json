@@ -2,7 +2,7 @@
   "name": "mizzle",
   "displayName": "Mizzle",
   "description": "Colors, errors and formatting for .mizzle schema files (mizzle ORM)",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "publisher": "mizzlehq",
   "license": "MIT",
   "icon": "images/icon.png",

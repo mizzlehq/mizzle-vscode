@@ -8,10 +8,13 @@ async ORM for PostgreSQL. See the
   gets SQL colors.
 - **Errors as you type**, with the line, from `mizzle lsp`.
 - **Format Document** (and format on save), the same layout as `mizzle format`.
+- **Completion** for types, `@` attributes, `@@` rules, and table and column names after `->`.
+- **Go to definition**: Ctrl+click a table, column or enum name to jump to it.
+- **File icon** for `.mizzle` files.
 
 ## Setup
 
-Install mizzle in your project (0.4.0 or newer):
+Install mizzle in your project (0.4.1 or newer):
 
 ```bash
 pip install mizzle   # or: uv add mizzle
