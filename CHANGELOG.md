@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- `.mizzle` files get the mizzle icon in the file explorer.
+
 ## 0.1.1
 
 - The Marketplace name is Mizzle.
