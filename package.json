@@ -45,10 +45,10 @@
           ".mizzle"
         ],
         "configuration": "./language-configuration.json",
-      "icon": {
-        "light": "./images/file-light.svg",
-        "dark": "./images/file-dark.svg"
-      }
+        "icon": {
+          "light": "./images/file-light.svg",
+          "dark": "./images/file-dark.svg"
+        }
       }
     ],
     "grammars": [
