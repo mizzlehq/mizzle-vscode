@@ -1,0 +1,22 @@
+// $$ strings, /* */ comments and E'' strings inside ( ) may hold -- and )
+table t {
+  id int  @id
+  a  text @default($$ -- not a comment ) $$)
+  b text @default($tag$ two
+  -- lines ) $tag$) @comment("b")
+  c         int  @default(0 /* a ) /* nested -- */ */)
+  long_name text @default(E'it\'s -- here')
+  d int @default(
+    /* open (
+       -- still ) */ 1
+  )
+  `prix_é` numeric @default(0)
+  @@check(prix_é >= 0 AND naïve$x IS NULL)
+  @@check(a <> $q$ x
+     ) $q$)    @name("dollar")
+}
+table u { id int @default($$
+  } { $$ ) }
+table w {
+  x int
+}

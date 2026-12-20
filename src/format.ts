@@ -3,29 +3,82 @@
 // stays as written; only spaces, indents and blank lines change.
 
 // Outside ( ) a comment starts with //. Inside ( ) the text is SQL: -- starts a comment
-// there and // does not (mizzle F34, F35).
-const TOKENS = String.raw`(?<nl>\n)|(?<ws>[ \t\r]+)|(?<comment>COMMENT[^\n]*)|(?<str>"(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*')|(?<quoted>\`(?:[^\`\n]|\`\`)*\`)|(?<num>\d+(?:\.\d+)?)|(?<name>[A-Za-z_][A-Za-z0-9_]*)|(?<op>->|@@|::|[@{}()[\],?.:;=+*/<>!|%#~&^$-])`
-const TOKEN = new RegExp(TOKENS.replace("COMMENT", "//"), "y")
-const SQL_TOKEN = new RegExp(TOKENS.replace("COMMENT", "--"), "y")
+// there and // does not (mizzle F34, F35); not inside a $$ string, a /* */ comment (kept)
+// or an E'' string (G05). A name there may have any letters and $ (G11). The `u` flag and
+// \p{...} classes stand in for Python's Unicode \w and \d; [^\n] for Python's ".".
+const W = String.raw`\p{L}\p{N}_` // Python \w
+const NAME_START = String.raw`[\p{L}\p{Nl}\p{No}_]` // Python [^\W\d]
+const TEXT = String.raw`"(?:[^"\\\n]|\\[^\n])*"`
+const TOKENS = String.raw`(?<nl>\n)|(?<ws>[ \t\r]+)|COMMENT|(?<str>${TEXT}|'(?:[^'\n]|'')*')|(?<quoted>\x60(?:[^\x60\n]|\x60\x60)*\x60)|(?<num>\p{Nd}+(?:\.\p{Nd}+)?)|(?<name>NAME)|(?<op>->|@@|::|[@{}()[\],?.:;=+*/<>!|%#~&^$-])`
+// PostgreSQL block comments nest. As in mizzle: three levels deep, an open one runs to the
+// end of the text ($ without the m flag is Python's \Z).
+const LEVEL = String.raw`/\*(?:[^*/]|\*(?!/)|/(?!\*)INNER)*(?:\*/|$)`
+const BLOCK = LEVEL.replace("INNER", () => `|${LEVEL.replace("INNER", () => `|${LEVEL}`)}`).replace(
+  "INNER",
+  "",
+)
+const DOLLAR = String.raw`\$(?<tag>(?:${NAME_START}[${W}]*)?)\$[\s\S]*?(?:\$\k<tag>\$|$)`
+const E_STRING = String.raw`[Ee]'(?:[^'\\\n]|\\[^\n]|'')*'`
+const TOKEN = new RegExp(
+  TOKENS.replace("COMMENT", "(?<comment>//[^\\n]*)").replace("NAME", "[A-Za-z_][A-Za-z0-9_]*"),
+  "uy",
+)
+const SQL_TOKEN = new RegExp(
+  TOKENS.replace(
+    "COMMENT",
+    () => `(?<sql>${DOLLAR}|${BLOCK}|${E_STRING})|(?<comment>--[^\\n]*)`,
+  ).replace("NAME", () => `${NAME_START}[${W}$]*`),
+  "uy",
+)
 
-type Token = { kind: string; text: string }
+type Token = { kind: string; text: string; start: number }
 
-/** The tokens of one line that starts inside `depth` ( ), or null when a character fits
- * no token. */
-function tokens(line: string, depth: number): Token[] | null {
+/** The tokens of text that starts inside `depth` ( ); a character that fits no token is
+ * skipped (mizzle _scan). */
+function tokens(line: string, depth: number): Token[] {
   const found: Token[] = []
   let at = 0
   while (at < line.length) {
     const re = depth > 0 ? SQL_TOKEN : TOKEN
     re.lastIndex = at
     const m = re.exec(line)
-    if (m === null || m.groups === undefined) return null
+    if (m === null || m.groups === undefined) {
+      at += (line.codePointAt(at) ?? 0) > 0xffff ? 2 : 1
+      continue
+    }
     const kind = Object.keys(m.groups).find((k) => m.groups?.[k] !== undefined) ?? ""
     if (kind === "op" && (m[0] === "(" || m[0] === ")")) depth += m[0] === "(" ? 1 : -1
-    found.push({ kind, text: m[0] })
+    found.push({ kind, text: m[0], start: at })
     at = re.lastIndex
   }
   return found
+}
+
+/** Per line: how much of its start is the rest of a $$ string or block comment from an
+ * earlier line (mizzle _carried, G05), or null when the text cannot be read. The ( ) and
+ * { } are checked here, on the whole text as mizzle's reader reads it: line by line, a
+ * block comment nested deeper than it reads may close on one line but not across lines,
+ * and the formatter then counts as mizzle format does. */
+function carried(text: string): number[] | null {
+  const lines = text.split("\n")
+  const starts = [0]
+  for (const line of lines) starts.push(starts[starts.length - 1] + line.length + 1)
+  const found = lines.map(() => 0)
+  const toks = tokens(text, 0)
+  if (toks.reduce((sum, t) => sum + t.text.length, 0) !== text.length) return null // skipped
+  let parens = 0
+  let braces = 0
+  for (const t of toks) {
+    if (t.kind === "op" && (t.text === "(" || t.text === ")")) parens += t.text === "(" ? 1 : -1
+    else if (t.kind === "op" && (t.text === "{" || t.text === "}") && parens === 0)
+      braces += t.text === "{" ? 1 : -1
+    if (parens < 0 || braces < 0) return null
+    if (t.kind !== "sql" || !t.text.includes("\n")) continue
+    const end = t.start + t.text.length
+    for (let n = starts.findIndex((s) => s > t.start); n < lines.length && starts[n] < end; n++)
+      found[n] = Math.min(end - starts[n], lines[n].length)
+  }
+  return parens === 0 && braces === 0 ? found : null
 }
 
 const width = (text: string): number => [...text].length
@@ -52,9 +105,10 @@ export function formatMizzle(source: string): string | null {
     group.length = 0
   }
 
-  for (const raw of text.split("\n")) {
-    const toks = tokens(raw, parens)
-    if (toks === null) return null
+  const skip = carried(text)
+  if (skip === null) return null
+  for (const [n, raw] of text.split("\n").entries()) {
+    const toks = tokens(raw.slice(skip[n]), parens)
     if (parens > 0) {
       // inside ( ): SQL, as written; a { or } after the ")" counts too (mizzle F36)
       flush()
@@ -65,7 +119,6 @@ export function formatMizzle(source: string): string | null {
         else if ((t.text === "{" || t.text === "}") && parens === 0)
           braces += t.text === "{" ? 1 : -1
       }
-      if (parens < 0 || braces < 0) return null
       continue
     }
     const parts: string[] = []
@@ -89,7 +142,6 @@ export function formatMizzle(source: string): string | null {
         if (tok === "(" || tok === ")") parens += tok === "(" ? 1 : -1
         else if ((tok === "{" || tok === "}") && parens === 0) braces += tok === "{" ? 1 : -1
       }
-      if (parens < 0 || braces < 0) return null
     }
     if (parts.length === 0) {
       flush()
@@ -109,7 +161,6 @@ export function formatMizzle(source: string): string | null {
     else flush()
   }
   flush()
-  if (braces !== 0 || parens !== 0) return null
   const lines: string[] = []
   out.forEach(([line, kept], i) => {
     const next =

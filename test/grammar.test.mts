@@ -101,3 +101,30 @@ test("inside ( ), -- is a SQL comment and // is SQL", () => {
   assert.equal(scopeOf(source, "b"), "variable.other.property.mizzle")
   assert.notEqual(scopeOf(source, "//"), "comment.line.double-slash.mizzle")
 })
+
+test("inside ( ), $$ strings, /* */ comments and E'' strings hold -- and )", () => {
+  const source = [
+    "table t {",
+    "  a text @default($$ -- not ) $$)",
+    "  b text @default($tag$ two",
+    "    -- lines ) $tag$)",
+    "  c int @default(0 /* x ) /* nested -- */ */)",
+    "  d text @default(E'it\\'s -- )')",
+    "  @@check(prix_é > 0 AND naïve$x(1) > 0)",
+    "  e int",
+    "}",
+  ].join("\n")
+  assert.equal(scopeOf(source, "-- not )"), "string.quoted.other.dollar.mizzle")
+  assert.equal(scopeOf(source, "-- lines )"), "string.quoted.other.dollar.mizzle")
+  assert.equal(scopeOf(source, "x )"), "comment.block.mizzle")
+  assert.equal(scopeOf(source, "nested --"), "comment.block.mizzle")
+  assert.equal(scopeOf(source, "\\'"), "constant.character.escape.mizzle")
+  assert.equal(scopeOf(source, "s -- )"), "string.quoted.single.mizzle")
+  assert.equal(scopeOf(source, "naïve$x"), "entity.name.function.mizzle")
+  // Each ")" in a string or comment closed nothing: e is still a column.
+  assert.equal(scopeOf(source, "e"), "variable.other.property.mizzle")
+  assert.equal(
+    scopes(source).some(([, s]) => s === "comment.line.double-dash.mizzle"),
+    false,
+  )
+})

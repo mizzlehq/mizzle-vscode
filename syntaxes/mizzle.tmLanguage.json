@@ -167,7 +167,16 @@
     "arguments": {
       "patterns": [
         {
+          "include": "#sql-block-comment"
+        },
+        {
+          "include": "#sql-dollar-string"
+        },
+        {
           "include": "#sql-comment"
+        },
+        {
+          "include": "#sql-escape-string"
         },
         {
           "include": "#strings"
@@ -176,7 +185,7 @@
           "include": "#number"
         },
         {
-          "begin": "([A-Za-z_][A-Za-z0-9_]*)\\s*(\\()",
+          "begin": "([\\p{L}\\p{Nl}\\p{No}_][\\p{L}\\p{N}_$]*)\\s*(\\()",
           "beginCaptures": {
             "1": {
               "name": "entity.name.function.mizzle"
@@ -280,6 +289,32 @@
     "sql-comment": {
       "name": "comment.line.double-dash.mizzle",
       "match": "--.*$"
+    },
+    "sql-block-comment": {
+      "name": "comment.block.mizzle",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [
+        {
+          "include": "#sql-block-comment"
+        }
+      ]
+    },
+    "sql-dollar-string": {
+      "name": "string.quoted.other.dollar.mizzle",
+      "begin": "(?<![\\p{L}\\p{N}_$])\\$((?:[\\p{L}\\p{Nl}\\p{No}_][\\p{L}\\p{N}_]*)?)\\$",
+      "end": "\\$\\1\\$"
+    },
+    "sql-escape-string": {
+      "name": "string.quoted.single.mizzle",
+      "begin": "(?<![\\p{L}\\p{N}_$])[Ee]'",
+      "end": "'",
+      "patterns": [
+        {
+          "name": "constant.character.escape.mizzle",
+          "match": "\\\\.|''"
+        }
+      ]
     }
   }
 }
