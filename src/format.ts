@@ -2,20 +2,28 @@
 // format_mizzle). Used when `mizzle lsp` is not available. Text inside ( ) is SQL and
 // stays as written; only spaces, indents and blank lines change.
 
-const TOKEN =
-  /(?<nl>\n)|(?<ws>[ \t\r]+)|(?<comment>\/\/[^\n]*)|(?<str>"(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*')|(?<quoted>`(?:[^`\n]|``)*`)|(?<num>\d+(?:\.\d+)?)|(?<name>[A-Za-z_][A-Za-z0-9_]*)|(?<op>->|@@|::|[@{}()[\],?.:;=+*/<>!|%#~&^$-])/y
+// Outside ( ) a comment starts with //. Inside ( ) the text is SQL: -- starts a comment
+// there and // does not (mizzle F34, F35).
+const TOKENS = String.raw`(?<nl>\n)|(?<ws>[ \t\r]+)|(?<comment>COMMENT[^\n]*)|(?<str>"(?:[^"\\\n]|\\.)*"|'(?:[^'\n]|'')*')|(?<quoted>\`(?:[^\`\n]|\`\`)*\`)|(?<num>\d+(?:\.\d+)?)|(?<name>[A-Za-z_][A-Za-z0-9_]*)|(?<op>->|@@|::|[@{}()[\],?.:;=+*/<>!|%#~&^$-])`
+const TOKEN = new RegExp(TOKENS.replace("COMMENT", "//"), "y")
+const SQL_TOKEN = new RegExp(TOKENS.replace("COMMENT", "--"), "y")
 
 type Token = { kind: string; text: string }
 
-/** The tokens of one line, or null when a character fits no token. */
-function tokens(line: string): Token[] | null {
+/** The tokens of one line that starts inside `depth` ( ), or null when a character fits
+ * no token. */
+function tokens(line: string, depth: number): Token[] | null {
   const found: Token[] = []
-  TOKEN.lastIndex = 0
-  while (TOKEN.lastIndex < line.length) {
-    const m = TOKEN.exec(line)
+  let at = 0
+  while (at < line.length) {
+    const re = depth > 0 ? SQL_TOKEN : TOKEN
+    re.lastIndex = at
+    const m = re.exec(line)
     if (m === null || m.groups === undefined) return null
     const kind = Object.keys(m.groups).find((k) => m.groups?.[k] !== undefined) ?? ""
+    if (kind === "op" && (m[0] === "(" || m[0] === ")")) depth += m[0] === "(" ? 1 : -1
     found.push({ kind, text: m[0] })
+    at = re.lastIndex
   }
   return found
 }
@@ -25,7 +33,8 @@ const width = (text: string): number => [...text].length
 const pad = (text: string, to: number): string => text + " ".repeat(Math.max(0, to - width(text)))
 
 /** The formatted text, or null when the file cannot be read (it is then left as it is). */
-export function formatMizzle(text: string): string | null {
+export function formatMizzle(source: string): string | null {
+  const text = source.replace(/^\uFEFF/, "") // a byte order mark (mizzle F40)
   const out: [string, boolean][] = [] // [line, kept as written]
   const group: [number, string, string[]][] = [] // a run of column lines
   let braces = 0
@@ -44,16 +53,19 @@ export function formatMizzle(text: string): string | null {
   }
 
   for (const raw of text.split("\n")) {
-    const toks = tokens(raw)
+    const toks = tokens(raw, parens)
     if (toks === null) return null
     if (parens > 0) {
-      // inside ( ): SQL, as written
+      // inside ( ): SQL, as written; a { or } after the ")" counts too (mizzle F36)
       flush()
       out.push([raw, true])
       for (const t of toks) {
-        if (t.kind === "op" && (t.text === "(" || t.text === ")")) parens += t.text === "(" ? 1 : -1
+        if (t.kind !== "op") continue
+        if (t.text === "(" || t.text === ")") parens += t.text === "(" ? 1 : -1
+        else if ((t.text === "{" || t.text === "}") && parens === 0)
+          braces += t.text === "{" ? 1 : -1
       }
-      if (parens < 0) return null
+      if (parens < 0 || braces < 0) return null
       continue
     }
     const parts: string[] = []

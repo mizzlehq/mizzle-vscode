@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Inside `( )`, `--` starts a SQL comment and `//` is SQL, as in mizzle; colors and
+  formatting follow.
+
 ## 0.1.2
 
 - `.mizzle` files get the mizzle icon in the file explorer.

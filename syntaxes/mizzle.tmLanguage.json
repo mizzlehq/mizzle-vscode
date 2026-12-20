@@ -167,6 +167,9 @@
     "arguments": {
       "patterns": [
         {
+          "include": "#sql-comment"
+        },
+        {
           "include": "#strings"
         },
         {
@@ -273,6 +276,10 @@
           "match": "[,.]"
         }
       ]
+    },
+    "sql-comment": {
+      "name": "comment.line.double-dash.mizzle",
+      "match": "--.*$"
     }
   }
 }

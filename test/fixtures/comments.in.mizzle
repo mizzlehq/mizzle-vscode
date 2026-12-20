@@ -1,0 +1,17 @@
+﻿// SQL comments inside ( ), and braces after a ")" that ends a kept line
+table   t  @storage(
+  fillfactor: 70) {
+  id    int @id
+  a int @default(
+      0 -- zero (not closed here)
+    )
+  long_name text
+  b int @default(1 // 2)
+  @@check(a > 0 -- positive
+  )
+}
+table u { id int @default(
+  0) }
+table w {
+    x  int
+}

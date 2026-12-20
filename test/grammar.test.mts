@@ -84,3 +84,20 @@ test("enums, roles and views", () => {
   assert.equal(scopeOf(source, "as"), "keyword.other.mizzle")
   assert.equal(scopeOf(source, "select id from users"), "meta.embedded.block.sql")
 })
+
+test("inside ( ), -- is a SQL comment and // is SQL", () => {
+  const source = [
+    "table t {",
+    "  a int @default(",
+    "    0 -- zero (kept)",
+    "  )",
+    "  b int @default(1)",
+    "  @@check(a // 2 > 0)",
+    "}",
+  ].join("\n")
+  assert.equal(scopeOf(source, "-- zero (kept)"), "comment.line.double-dash.mizzle")
+  // The ")" in the comment closed nothing: the attribute ends on the next line.
+  assert.equal(scopeOf(source, ")"), "punctuation.section.parens.end.mizzle")
+  assert.equal(scopeOf(source, "b"), "variable.other.property.mizzle")
+  assert.notEqual(scopeOf(source, "//"), "comment.line.double-slash.mizzle")
+})
