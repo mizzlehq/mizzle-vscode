@@ -87,7 +87,7 @@ const pad = (text: string, to: number): string => text + " ".repeat(Math.max(0, 
 
 /** The formatted text, or null when the file cannot be read (it is then left as it is). */
 export function formatMizzle(source: string): string | null {
-  const text = source.replace(/^\uFEFF/, "") // a byte order mark (mizzle F40)
+  const text = source.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n") // BOM (F40); one line ending (H29)
   const out: [string, boolean][] = [] // [line, kept as written]
   const group: [number, string, string[]][] = [] // a run of column lines
   let braces = 0
