@@ -8,6 +8,8 @@
   may hold `--` and `)`, and names may use any letters and `$`, as in mizzle; colors and
   formatting follow.
 - Formatting a file with CRLF line endings gives LF line endings, as `mizzle format`.
+- Formatting looks at the last `{` outside a comment when it removes a blank line, as
+  `mizzle format`.
 
 ## 0.1.2
 

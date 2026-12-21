@@ -1,0 +1,25 @@
+table t { // note
+
+  id integer @id // {
+
+  longer text /// }
+
+  // {
+
+  b text
+}
+
+table u @storage(
+  fillfactor: 70) { // x
+
+  a int @default(
+    1 + 1) // {
+
+  bb text
+} // {
+
+enum e { // {
+
+  x
+  y
+}

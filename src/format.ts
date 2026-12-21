@@ -89,6 +89,7 @@ const pad = (text: string, to: number): string => text + " ".repeat(Math.max(0, 
 export function formatMizzle(source: string): string | null {
   const text = source.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n") // BOM (F40); one line ending (H29)
   const out: [string, boolean][] = [] // [line, kept as written]
+  const opens = new Set<number>() // lines of out that end in {, before any comment
   const group: [number, string, string[]][] = [] // a run of column lines
   let braces = 0
   let parens = 0
@@ -105,6 +106,16 @@ export function formatMizzle(source: string): string | null {
     group.length = 0
   }
 
+  const track = (kind: string, tok: string): void => {
+    if (kind !== "ws" && kind !== "comment") {
+      opens.delete(out.length) // a comment may end in { too
+      if (kind === "op" && tok === "{") opens.add(out.length)
+    }
+    if (kind !== "op") return
+    if (tok === "(" || tok === ")") parens += tok === "(" ? 1 : -1
+    else if ((tok === "{" || tok === "}") && parens === 0) braces += tok === "{" ? 1 : -1
+  }
+
   const skip = carried(text)
   if (skip === null) return null
   for (const [n, raw] of text.split("\n").entries()) {
@@ -112,13 +123,8 @@ export function formatMizzle(source: string): string | null {
     if (parens > 0) {
       // inside ( ): SQL, as written; a { or } after the ")" counts too (mizzle F36)
       flush()
+      for (const t of toks) track(t.kind, t.text)
       out.push([raw, true])
-      for (const t of toks) {
-        if (t.kind !== "op") continue
-        if (t.text === "(" || t.text === ")") parens += t.text === "(" ? 1 : -1
-        else if ((t.text === "{" || t.text === "}") && parens === 0)
-          braces += t.text === "{" ? 1 : -1
-      }
       continue
     }
     const parts: string[] = []
@@ -138,10 +144,7 @@ export function formatMizzle(source: string): string | null {
       if (gap) parts.push(tok)
       else parts[parts.length - 1] += tok
       gap = false
-      if (t.kind === "op") {
-        if (tok === "(" || tok === ")") parens += tok === "(" ? 1 : -1
-        else if ((tok === "{" || tok === "}") && parens === 0) braces += tok === "{" ? 1 : -1
-      }
+      track(t.kind, tok)
     }
     if (parts.length === 0) {
       flush()
@@ -162,6 +165,7 @@ export function formatMizzle(source: string): string | null {
   }
   flush()
   const lines: string[] = []
+  let lastOut = -1 // where the last of lines is in out
   out.forEach(([line, kept], i) => {
     const next =
       out
@@ -172,11 +176,12 @@ export function formatMizzle(source: string): string | null {
     if (
       !kept &&
       line === "" &&
-      (last === undefined || last === "" || last.endsWith("{") || next.startsWith("}"))
+      (last === undefined || last === "" || opens.has(lastOut) || next.startsWith("}"))
     ) {
       return
     }
     lines.push(line)
+    lastOut = i
   })
   while (lines.at(-1) === "") lines.pop()
   return `${lines.join("\n")}\n`
