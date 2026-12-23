@@ -185,7 +185,7 @@
           "include": "#number"
         },
         {
-          "begin": "([\\p{L}\\p{Nl}\\p{No}_][\\p{L}\\p{N}_$]*)\\s*(\\()",
+          "begin": "([\\p{L}\\p{Nl}\\p{No}_][\\p{L}\\p{N}\\p{M}\\x{200C}\\x{200D}_$]*)\\s*(\\()",
           "beginCaptures": {
             "1": {
               "name": "entity.name.function.mizzle"

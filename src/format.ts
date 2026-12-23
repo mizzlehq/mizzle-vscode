@@ -27,9 +27,13 @@ const SQL_TOKEN = new RegExp(
   TOKENS.replace(
     "COMMENT",
     () => `(?<sql>${DOLLAR}|${BLOCK}|${E_STRING})|(?<comment>--[^\\n]*)`,
-  ).replace("NAME", () => `${NAME_START}[${W}$]*`),
+  ).replace("NAME", () => `${NAME_START}(?:[${W}$\\uFEFF]|[^\\x00-\\x7F\\x85\\s])*`),
   "uy",
 )
+
+// What Python's rstrip() takes off: not U+FEFF, but U+0085 and U+001C to U+001F.
+// biome-ignore lint/suspicious/noControlCharactersInRegex: Python counts them as spaces
+const TRAILING = /(?:(?!\uFEFF)[\s\x1C-\x1F\x85])+$/u
 
 type Token = { kind: string; text: string; start: number }
 
@@ -132,7 +136,7 @@ export function formatMizzle(source: string): string | null {
     let first = ""
     let gap = true
     for (const t of toks) {
-      const tok = t.kind === "comment" ? t.text.trimEnd() : t.text
+      const tok = t.kind === "comment" ? t.text.replace(TRAILING, "") : t.text
       if (t.kind === "ws" && parens === 0) {
         gap = true
         continue

@@ -1,0 +1,7 @@
+table t {
+ id integer @id // bom﻿
+ a integer // nel
+ b integer // us
+  `हिन्दी` integer   // x
+ @@check(हिन्दी > 0)   @name("c")
+}
